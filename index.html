@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>66 溫習遊戲 - 手機穩定版</title>
+  <style>
+    :root {
+      --blue: #4A90E2;
+      --green: #48BB78;
+      --pink: #ED64A6;
+      --error: #F56565;
+      --bg: #f3f5f7;
+      --text: #2D3748;
+      --subtle: #718096;
+      --card: #ffffff;
+      --line: #d8e1ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      min-height: 100%;
+    }
+
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-bottom: 24px;
+    }
+
+    #game-header {
+      background: var(--blue);
+      color: white;
+      text-align: center;
+      padding: 16px 12px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    #game-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    #lvl-title {
+      margin-top: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    #progress-text {
+      margin-top: 8px;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    #progress-bar-wrap {
+      width: min(92%, 460px);
+      height: 10px;
+      margin: 10px auto 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.28);
+    }
+
+    #progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #fff;
+      transition: width 0.25s ease;
+    }
+
+    .top-actions {
+      width: min(92%, 460px);
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-btn {
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.98);
+    }
+
+    .container {
+      width: min(92%, 460px);
+      margin: 20px auto 0;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 240px;
+      background: var(--card);
+      border-radius: 22px;
+      border: 4px solid #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    #front-card {
+      border-color: rgba(255,255,255,0.95);
+    }
+
+    #start-prompt {
+      width: 100%;
+      min-height: 240px;
+      border: 4px solid var(--blue);
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 22px 18px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    #start-prompt:active {
+      background: #ebf8ff;
+      transform: scale(0.995);
+    }
+
+    .big-word {
+      font-size: clamp(2rem, 7vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .sub-text {
+      margin-top: 10px;
+      color: var(--subtle);
+      line-height: 1.5;
+      font-size: 1rem;
+    }
+
+    .helper-text {
+      margin-top: 8px;
+      color: #666;
+      line-height: 1.4;
+      font-size: 0.95rem;
+    }
+
+    .btn-grid {
+      width: min(92%, 460px);
+      margin: 22px auto 0;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .opt-btn {
+      min-height: 74px;
+      padding: 16px 12px;
+      border: 2px solid #dfe7ef;
+      border-radius: 18px;
+      background: white;
+      color: var(--text);
+      font-size: clamp(1rem, 4.6vw, 1.3rem);
+      font-weight: 800;
+      line-height: 1.25;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.985);
+    }
+
+    .spelling-zone {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: clamp(1.35rem, 6vw, 2rem);
+      font-weight: 800;
+      line-height: 1.3;
+      max-width: 100%;
+    }
+
+    .blank-slot {
+      width: clamp(28px, 8vw, 38px);
+      height: clamp(42px, 10vw, 52px);
+      border-bottom: 4px solid #CBD5E0;
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .blank-slot.active {
+      border-bottom-color: var(--pink);
+      background: #FFF5F7;
+    }
+
+    .letter-pool {
+      width: min(92%, 460px);
+      margin: 20px auto 0;
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .let-btn {
+      min-height: 62px;
+      border: 2px solid var(--blue);
+      border-radius: 16px;
+      background: white;
+      color: var(--blue);
+      font-size: 1.45rem;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      cursor: pointer;
+    }
+
+    .let-btn:active {
+      transform: scale(0.985);
+    }
+
+    .bottom-actions {
+      width: min(92%, 460px);
+      margin: 22px auto 0;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn, .secondary-btn {
+      min-height: 52px;
+      padding: 14px 24px;
+      border-radius: 18px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary-btn {
+      border: 2px solid #dde6ee;
+      background: white;
+      color: var(--text);
+    }
+
+    .primary-btn:active, .secondary-btn:active {
+      transform: scale(0.985);
+    }
+
+    .result-box {
+      width: 100%;
+      min-height: 240px;
+      background: #fafafa;
+      border-radius: 22px;
+      border: 4px solid #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .result-icon {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .result-word {
+      font-size: clamp(1.8rem, 7vw, 2.3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    .result-meaning {
+      margin-top: 8px;
+      font-size: 1.08rem;
+      color: #4A5568;
+    }
+
+    .result-msg {
+      margin-top: 12px;
+      font-size: 1rem;
+      color: #718096;
+      line-height: 1.45;
+    }
+
+    .screen {
+      width: min(92%, 460px);
+      margin: 22px auto 0;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+      padding: 24px 18px;
+      text-align: center;
+      display: none;
+    }
+
+    .screen h3 {
+      margin: 0 0 10px;
+      font-size: 1.6rem;
+    }
+
+    .screen p {
+      margin: 0;
+      color: #5f6c7b;
+      line-height: 1.55;
+      font-size: 1rem;
+    }
+
+    .celebrate {
+      font-size: 3.5rem;
+      margin-bottom: 10px;
+    }
+
+    .screen-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 380px) {
+      .btn-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .letter-pool {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header id="game-header">
+    <h1 id="game-title">66 溫習遊戲</h1>
+    <div id="lvl-title">準備開始</div>
+    <div id="progress-text">進度: <span id="progress">0</span> / <span id="total-count">10</span></div>
+    <div id="progress-bar-wrap">
+      <div id="progress-bar"></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="mini-btn" id="replay-audio-btn" type="button">🔊 重播發音</button>
+      <button class="mini-btn" id="restart-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main id="main-game">
+    <div class="container" id="question-area">
+      <div id="start-prompt">
+        <div class="big-word" style="color: var(--blue)">點擊這裡開始</div>
+        <div class="helper-text">這個版本以手機兼容為優先。</div>
+      </div>
+    </div>
+
+    <div id="choice-area" class="btn-grid"></div>
+    <div id="pool-area" class="letter-pool"></div>
+
+    <div id="bottom-actions" class="bottom-actions">
+      <button id="continue-btn" class="primary-btn hidden" type="button">繼續挑戰 ➜</button>
+    </div>
+  </main>
+
+  <section id="level-complete-screen" class="screen">
+    <div class="celebrate">🎉</div>
+    <h3 id="level-complete-title">完成這一關</h3>
+    <p id="level-complete-text">你做得很好，準備進入下一關。</p>
+    <div class="screen-actions">
+      <button id="next-level-btn" class="primary-btn" type="button">下一關</button>
+      <button id="replay-level-btn" class="secondary-btn" type="button">重玩這一關</button>
+    </div>
+  </section>
+
+  <section id="game-complete-screen" class="screen">
+    <div class="celebrate">🏆</div>
+    <h3>全部完成</h3>
+    <p>三個關卡都完成了。你已完成這次英文溫習挑戰。</p>
+    <div class="screen-actions">
+      <button id="play-again-btn" class="primary-btn" type="button">再玩一次</button>
+    </div>
+  </section>
+
+  <script>
+    const rawData = [
+      {w:"Healthy",c:"健康的",s:"吃蘋果和做運動"},{w:"Adventure",c:"冒險",s:"小朋友在森林探險"},{w:"Delicious",c:"美味的",s:"熱氣騰騰的 Pizza"},{w:"Neighborhood",c:"鄰近地區",s:"家門外的街道與房子"},{w:"Celebrate",c:"慶祝",s:"生日會吹蠟燭"},{w:"Important",c:"重要的",s:"老師圈起來的重點"},{w:"Prepare",c:"準備",s:"整理文具準備上課"},{w:"Challenge",c:"挑戰",s:"完成困難的數學題"},{w:"Environment",c:"環境",s:"公園的樹木草地和藍天"},{w:"Tradition",c:"傳統",s:"一家人吃傳統食物"},{w:"Journey",c:"旅程",s:"一家人坐火車去旅行"},{w:"Careful",c:"小心的",s:"小心地捧著一杯水"},{w:"Dangerous",c:"危險的",s:"濕滑地板旁的警告牌"},{w:"Friendly",c:"友善的",s:"兩個小朋友微笑打招呼"},{w:"Discover",c:"發現",s:"放大鏡觀察小昆蟲"},{w:"Weather",c:"天氣",s:"太陽白雲和溫度計"},{w:"Library",c:"圖書館",s:"安靜圖書館有很多書架"},{w:"Festival",c:"節日",s:"街上掛滿燈飾慶祝"},{w:"Exercise",c:"運動",s:"操場上跑步和跳繩"},{w:"Recycle",c:"回收",s:"紙張放進回收箱"},{w:"Animal",c:"動物",s:"可愛兔子在草地跳"},{w:"Beautiful",c:"美麗的",s:"五顏六色的花朵"},{w:"Building",c:"建築物",s:"城市中間的高樓"},{w:"Breakfast",c:"早餐",s:"雞蛋麵包和牛奶早餐"},{w:"Camping",c:"露營",s:"帳篷旁邊燒烤"},{w:"Classroom",c:"課室",s:"有桌椅黑板的課室"},{w:"Computer",c:"電腦",s:"坐在桌前使用電腦"},{w:"Country",c:"國家",s:"地圖上不同國家"},{w:"Difficult",c:"困難的",s:"皺著眉做功課"},{w:"Drawing",c:"圖畫",s:"畫彩虹和太陽"},{w:"Elephant",c:"大象",s:"大象用鼻子吸水"},{w:"Excited",c:"興奮的",s:"收到禮物開心跳起來"},{w:"Farmer",c:"農夫",s:"農夫在田裡種菜"},{w:"Favorite",c:"最喜愛的",s:"抱著最喜歡的玩具熊"},{w:"Garden",c:"花園",s:"屋外有花草蝴蝶的花園"},{w:"Holiday",c:"假期",s:"沙灘上玩水度假"},{w:"Hospital",c:"醫院",s:"醫生護士照顧病人"},{w:"Hungry",c:"肚子餓的",s:"望著午餐盒流口水"},{w:"Kitchen",c:"廚房",s:"在廚房裡煮晚餐"},{w:"Mountain",c:"山",s:"在高山上遠足"},{w:"Natural",c:"自然的",s:"樹林小河石頭自然景色"},{w:"Ocean",c:"海洋",s:"大海上有魚和船"},{w:"Picnic",c:"野餐",s:"草地上鋪野餐墊"},{w:"Planet",c:"行星",s:"地球和其他行星"},{w:"Pocket",c:"口袋",s:"硬幣放進口袋裡"},{w:"Problem",c:"問題",s:"思考不懂回答的題目"},{w:"Rainbow",c:"彩虹",s:"雨後天空出現彩虹"},{w:"Respect",c:"尊重",s:"禮貌地向老師點頭"},{w:"Rocket",c:"火箭",s:"火箭向天空發射"},{w:"Schoolbag",c:"書包",s:"裝滿書本文具的書包"},{w:"Science",c:"科學",s:"課堂上做小實驗"},{w:"Season",c:"季節",s:"春夏秋冬四幅圖"},{w:"Shopping",c:"購物",s:"在商場裡買東西"},{w:"Station",c:"車站",s:"火車站月台等車"},{w:"Strange",c:"奇怪的",s:"戴帽子的貓很奇怪"},{w:"Teacher",c:"老師",s:"老師在課室前面教書"},{w:"Thunder",c:"雷聲",s:"天空閃電和打雷"},{w:"Together",c:"一起",s:"砌積木合作"},{w:"Traffic",c:"交通",s:"馬路有巴士紅綠燈"},{w:"Village",c:"村莊",s:"有小屋樹木的安靜村莊"},{w:"Visitor",c:"訪客",s:"訪客按門鈴作客"},{w:"Warmth",c:"溫暖",s:"穿外套喝熱茶"},{w:"Wonder",c:"驚奇",s:"看魔術表演時驚訝"},{w:"Airport",c:"機場",s:"旅客拖行李箱在機場"},{w:"Balance",c:"平衡",s:"小心走在平衡木上"},{w:"Butterfly",c:"蝴蝶",s:"彩色蝴蝶停在花朵上"},{w:"Captain",c:"船長",s:"船長站在大船上"},{w:"Collect",c:"收集",s:"郵票放進收藏簿"},{w:"Contest",c:"比賽",s:"台上參加朗誦比賽"},{w:"Cousin",c:"表親",s:"表兄弟姐妹玩桌遊"},{w:"Dolphin",c:"海豚",s:"海豚從海面跳起來"},{w:"Energy",c:"能量",s:"吃完早餐精神十足"},{w:"Enough",c:"足夠",s:"有足夠鉛筆借給同學"},{w:"Forest",c:"森林",s:"綠色森林有高樹小鳥"},{w:"Future",c:"未來",s:"幻想長大當太空人"},{w:"Gentle",c:"溫柔的",s:"姐姐溫柔抱著小貓"},{w:"Grocery",c:"雜貨",s:"超市有水果蔬菜麵包"},{w:"Homework",c:"功課",s:"放學後做功課"},{w:"Island",c:"島嶼",s:"海中有小島椰子樹"},{w:"Jungle",c:"叢林",s:"叢林有藤蔓猴子鸚鵡"},{w:"Kindness",c:"善良",s:"把雨傘借給同學"},{w:"Language",c:"語言",s:"學習英文和中文"},{w:"Lantern",c:"燈籠",s:"掛著紅色燈籠"},{w:"Luggage",c:"行李",s:"裝滿衣服的行李箱"},{w:"Magnet",c:"磁鐵",s:"用磁鐵吸起回形針"},{w:"Market",c:"市場",s:"街市有魚檔菜檔"},{w:"Museum",c:"博物館",s:"博物館看恐龍骨架"},{w:"Nervous",c:"緊張的",s:"上台演講前很緊張"},{w:"Notebook",c:"筆記簿",s:"打開的筆記簿在桌上"},{w:"Painter",c:"畫家",s:"畫布前畫風景"},{w:"Parrot",c:"鸚鵡",s:"綠色鸚鵡站在樹枝"},{w:"Perfect",c:"完美的",s:"整齊的作品"},{w:"Pirate",c:"海盜",s:"木船上海盜拿著地圖"},{w:"Plastic",c:"塑膠",s:"塑膠水樽塑膠盒"},{w:"Police",c:"警察",s:"警察指揮交通"},{w:"Popular",c:"受歡迎的",s:"操場上很多朋友"},{w:"Princess",c:"公主",s:"公主穿長裙城堡前"},{w:"Puzzle",c:"拼圖",s:"努力拼好拼圖"},{w:"Raincoat",c:"雨衣",s:"穿黃色雨衣下雨天"},{w:"River",c:"河流",s:"河流旁邊有橋樹"},{w:"Sandwich",c:"三文治",s:"夾著生菜番茄三文治"},{w:"Shadow",c:"影子",s:"陽光下看見影子"},{w:"Signal",c:"訊號",s:"交通燈訊號"},{w:"Silver",c:"銀色",s:"銀色星星貼紙"},{w:"Sleepy",c:"想睡的",s:"課室裡打呵欠"},{w:"Snowman",c:"雪人",s:"雪地裡的雪人"},{w:"Special",c:"特別的",s:"特別的節日活動"},{w:"Squirrel",c:"松鼠",s:"松鼠抱堅果坐樹上"},{w:"Sunlight",c:"陽光",s:"陽光照進課室窗戶"},{w:"Surprise",c:"驚喜",s:"盒子裡的生日驚喜"},{w:"Teamwork",c:"合作",s:"一起完成科學模型"},{w:"Turtle",c:"烏龜",s:"烏龜慢慢爬行"},{w:"Uniform",c:"制服",s:"穿整齊校服上學"},{w:"Vacation",c:"假期",s:"海邊旅行假期"},{w:"Whisper",c:"低聲說",s:"圖書館裡輕聲說話"},{w:"Window",c:"窗戶",s:"窗戶外面的天空"},{w:"Zebra",c:"斑馬",s:"斑馬在草原吃草"}
+    ];
+
+    const LEVEL_NAMES = [
+      "Level 1：英文 ➜ 中文",
+      "Level 2：中文 ➜ 英文",
+      "Level 3：拼字挑戰"
+    ];
+
+    const LEVEL_COLORS = ["#4A90E2", "#48BB78", "#ED64A6"];
+
+    const ENCOURAGE_OK = ["做得好", "好叻呀", "答對了", "太好了", "繼續加油"];
+    const ENCOURAGE_BAD = ["唔緊要，再試", "下次一定得", "唔怕，繼續努力", "再挑戰一次"];
+
+    const gameState = {
+      level: 1,
+      totalLevels: 3,
+      totalQuestions: 10,
+      queue: [],
+      currentIndex: 0,
+      started: false,
+      currentWord: null,
+      currentGaps: [],
+      activeGapIndex: 0,
+      locked: false,
+      timer: null
+    };
+
+    const startPrompt = document.getElementById("start-prompt");
+    const lvlTitle = document.getElementById("lvl-title");
+    const progressText = document.getElementById("progress");
+    const totalCount = document.getElementById("total-count");
+    const progressBar = document.getElementById("progress-bar");
+    const choiceArea = document.getElementById("choice-area");
+    const poolArea = document.getElementById("pool-area");
+    const continueBtn = document.getElementById("continue-btn");
+    const replayAudioBtn = document.getElementById("replay-audio-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const header = document.getElementById("game-header");
+    const mainGame = document.getElementById("main-game");
+    const questionArea = document.getElementById("question-area");
+    const levelCompleteScreen = document.getElementById("level-complete-screen");
+    const levelCompleteTitle = document.getElementById("level-complete-title");
+    const levelCompleteText = document.getElementById("level-complete-text");
+    const nextLevelBtn = document.getElementById("next-level-btn");
+    const replayLevelBtn = document.getElementById("replay-level-btn");
+    const gameCompleteScreen = document.getElementById("game-complete-screen");
+    const playAgainBtn = document.getElementById("play-again-btn");
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickRandom(arr, count) {
+      return shuffle(arr).slice(0, count);
+    }
+
+    function safeSpeak(text) {
+      if (!window.speechSynthesis || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = "en-US";
+        msg.rate = 0.85;
+        window.speechSynthesis.speak(msg);
+      } catch (e) {
+        console.log("speech skipped");
+      }
+    }
+
+    function cancelSpeech() {
+      if (!window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+
+    function setHeader(level) {
+      const color = LEVEL_COLORS[level - 1] || LEVEL_COLORS[0];
+      header.style.background = color;
+      startPrompt.style.borderColor = color;
+      lvlTitle.textContent = gameState.started ? LEVEL_NAMES[level - 1] : "準備開始";
+    }
+
+    function updateProgress() {
+      totalCount.textContent = gameState.totalQuestions;
+      progressText.textContent = Math.min(gameState.currentIndex + 1, gameState.totalQuestions);
+      const pct = (gameState.currentIndex / gameState.totalQuestions) * 100;
+      progressBar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+    }
+
+    function clearTimer() {
+      if (gameState.timer) {
+        clearTimeout(gameState.timer);
+        gameState.timer = null;
+      }
+    }
+
+    function showMainGame() {
+      mainGame.classList.remove("hidden");
+      levelCompleteScreen.style.display = "none";
+      gameCompleteScreen.style.display = "none";
+    }
+
+    function showStartScreen() {
+      gameState.started = false;
+      gameState.currentWord = null;
+      gameState.locked = false;
+      clearTimer();
+      setHeader(1);
+      updateProgress();
+      choiceArea.style.display = "none";
+      poolArea.style.display = "none";
+      continueBtn.classList.add("hidden");
+
+      startPrompt.innerHTML = `
+        <div class="big-word" style="color: var(--blue)">點擊這裡開始</div>
+        <div class="helper-text">這個版本以手機兼容為優先。</div>
+      `;
+    }
+
+    function startGame() {
+      if (gameState.started) return;
+      gameState.started = true;
+      gameState.level = 1;
+      initLevel(1);
+    }
+
+    function initLevel(level) {
+      clearTimer();
+      cancelSpeech();
+      gameState.level = level;
+      gameState.currentIndex = 0;
+      gameState.locked = false;
+      gameState.queue = pickRandom(rawData, gameState.totalQuestions);
+      showMainGame();
+      setHeader(level);
+      updateProgress();
+      showQuestion();
+    }
+
+    function getCurrentItem() {
+      return gameState.queue[gameState.currentIndex];
+    }
+
+    function showQuestion() {
+      clearTimer();
+      gameState.locked = false;
+      continueBtn.classList.add("hidden");
+      choiceArea.style.display = "none";
+      poolArea.style.display = "none";
+
+      const curr = getCurrentItem();
+      if (!curr) {
+        finishLevel();
+        return;
+      }
+
+      gameState.currentWord = curr;
+      setHeader(gameState.level);
+      updateProgress();
+
+      if (gameState.level === 1 || gameState.level === 2) {
+        renderChoiceQuestion(curr);
+      } else {
+        renderSpellingQuestion(curr);
+      }
+    }
+
+    function renderChoiceQuestion(curr) {
+      const promptMain = gameState.level === 1 ? curr.w : curr.c;
+      const promptSub = curr.s;
+      const correct = gameState.level === 1 ? curr.c : curr.w;
+      const pool = gameState.level === 1 ? rawData.map(v => v.c) : rawData.map(v => v.w);
+
+      questionArea.innerHTML = `
+        <div class="card">
+          <div>
+            <div class="big-word">${promptMain}</div>
+            <div class="sub-text">${promptSub}</div>
+          </div>
+        </div>
+      `;
+
+      const choices = shuffle([
+        correct,
+        ...pickRandom(pool.filter(x => x !== correct), 3)
+      ]);
+
+      choiceArea.innerHTML = "";
+      choiceArea.style.display = "grid";
+
+      choices.forEach(text => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = text;
+        btn.addEventListener("click", function () {
+          handleAnswer(text === correct);
+        });
+        choiceArea.appendChild(btn);
+      });
+
+      if (gameState.level === 1) {
+        setTimeout(() => safeSpeak(curr.w), 250);
+      }
+    }
+
+    function renderSpellingQuestion(curr) {
+      const word = curr.w;
+      const letters = word.split("");
+      const indices = [...letters.keys()];
+      const chosen = pickRandom(indices, 2).sort((a, b) => a - b);
+
+      gameState.currentGaps = chosen.map(i => ({
+        idx: i,
+        char: letters[i]
+      }));
+      gameState.activeGapIndex = 0;
+
+      let spellingHtml = '';
+      letters.forEach((char, i) => {
+        if (chosen.includes(i)) {
+          const gapIndex = chosen.indexOf(i);
+          spellingHtml += `<div class="blank-slot" id="blank-${gapIndex}"></div>`;
+        } else {
+          spellingHtml += `<span>${char}</span>`;
+        }
+      });
+
+      questionArea.innerHTML = `
+        <div class="card">
+          <div>
+            <div class="spelling-zone">${spellingHtml}</div>
+            <div class="sub-text" style="margin-top:14px">${curr.c}</div>
+            <div class="helper-text">請選出缺少的字母</div>
+          </div>
+        </div>
+      `;
+
+      updateSpellingPool();
+      setTimeout(() => safeSpeak(curr.w), 250);
+    }
+
+    function updateSpellingPool() {
+      poolArea.innerHTML = "";
+      poolArea.style.display = "grid";
+
+      document.querySelectorAll(".blank-slot").forEach(slot => {
+        slot.classList.remove("active");
+      });
+
+      const activeSlot = document.getElementById(`blank-${gameState.activeGapIndex}`);
+      if (activeSlot) activeSlot.classList.add("active");
+
+      const correctChar = gameState.currentGaps[gameState.activeGapIndex].char.toLowerCase();
+      const alphabet = "abcdefghijklmnopqrstuvwxyz".split("");
+      const wrongChoices = pickRandom(alphabet.filter(x => x !== correctChar), 4);
+      const letters = shuffle([correctChar, ...wrongChoices]);
+
+      letters.forEach(letter => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "let-btn";
+        btn.textContent = letter;
+        btn.addEventListener("click", function () {
+          handleSpellingInput(letter, correctChar);
+        });
+        poolArea.appendChild(btn);
+      });
+    }
+
+    function handleSpellingInput(letter, correctChar) {
+      if (gameState.locked) return;
+
+      if (letter === correctChar) {
+        const slot = document.getElementById(`blank-${gameState.activeGapIndex}`);
+        if (slot) slot.textContent = letter;
+
+        if (gameState.activeGapIndex < gameState.currentGaps.length - 1) {
+          gameState.activeGapIndex += 1;
+          setTimeout(updateSpellingPool, 150);
+        } else {
+          handleAnswer(true);
+        }
+      } else {
+        handleAnswer(false);
+      }
+    }
+
+    function randomMsg(type) {
+      const list = type === "ok" ? ENCOURAGE_OK : ENCOURAGE_BAD;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function showResult(isCorrect, curr) {
+      questionArea.innerHTML = `
+        <div class="result-box">
+          <div class="result-icon">${isCorrect ? "🏆" : "❌"}</div>
+          <div class="result-word" style="${isCorrect ? "" : "color: var(--error);"}">${curr.w}</div>
+          <div class="result-meaning">${curr.c}</div>
+          <div class="result-msg">${isCorrect ? randomMsg("ok") : randomMsg("bad") + "。這題會稍後再出現。"}</div>
+        </div>
+      `;
+    }
+
+    function handleAnswer(isCorrect) {
+      if (gameState.locked) return;
+      gameState.locked = true;
+      clearTimer();
+
+      choiceArea.style.display = "none";
+      poolArea.style.display = "none";
+
+      const curr = getCurrentItem();
+      if (!curr) return;
+
+      safeSpeak(curr.w);
+      showResult(isCorrect, curr);
+
+      if (isCorrect) {
+        gameState.timer = setTimeout(() => {
+          gameState.currentIndex += 1;
+          if (gameState.currentIndex >= gameState.totalQuestions) {
+            finishLevel();
+          } else {
+            showQuestion();
+          }
+        }, 1500);
+      } else {
+        const wrong = gameState.queue.splice(gameState.currentIndex, 1)[0];
+        gameState.queue.push(wrong);
+        continueBtn.classList.remove("hidden");
+      }
+    }
+
+    function continueAfterWrong() {
+      showQuestion();
+    }
+
+    function finishLevel() {
+      clearTimer();
+      cancelSpeech();
+      progressBar.style.width = "100%";
+      mainGame.classList.add("hidden");
+
+      if (gameState.level < gameState.totalLevels) {
+        levelCompleteTitle.textContent = `第 ${gameState.level} 關完成`;
+        levelCompleteText.textContent = `你已完成 ${LEVEL_NAMES[gameState.level - 1]}，準備進入下一關。`;
+        levelCompleteScreen.style.display = "block";
+        gameCompleteScreen.style.display = "none";
+      } else {
+        levelCompleteScreen.style.display = "none";
+        gameCompleteScreen.style.display = "block";
+      }
+    }
+
+    function nextLevel() {
+      if (gameState.level < gameState.totalLevels) {
+        mainGame.classList.remove("hidden");
+        initLevel(gameState.level + 1);
+      }
+    }
+
+    function replayLevel() {
+      mainGame.classList.remove("hidden");
+      initLevel(gameState.level);
+    }
+
+    function restartGame() {
+      clearTimer();
+      cancelSpeech();
+      gameState.level = 1;
+      gameState.currentIndex = 0;
+      gameState.queue = [];
+      gameState.started = false;
+      levelCompleteScreen.style.display = "none";
+      gameCompleteScreen.style.display = "none";
+      mainGame.classList.remove("hidden");
+      questionArea.innerHTML = `<div id="start-prompt">
+          <div class="big-word" style="color: var(--blue)">點擊這裡開始</div>
+          <div class="helper-text">這個版本以手機兼容為優先。</div>
+        </div>`;
+      rebindStartPrompt();
+      showStartScreen();
+    }
+
+    function replayAudio() {
+      if (gameState.currentWord && gameState.currentWord.w) {
+        safeSpeak(gameState.currentWord.w);
+      }
+    }
+
+    function rebindStartPrompt() {
+      const newStartPrompt = document.getElementById("start-prompt");
+      newStartPrompt.addEventListener("click", startGame);
+      window.startPrompt = newStartPrompt;
+    }
+
+    replayAudioBtn.addEventListener("click", replayAudio);
+    restartBtn.addEventListener("click", restartGame);
+    continueBtn.addEventListener("click", continueAfterWrong);
+    nextLevelBtn.addEventListener("click", nextLevel);
+    replayLevelBtn.addEventListener("click", replayLevel);
+    playAgainBtn.addEventListener("click", restartGame);
+    document.getElementById("start-prompt").addEventListener("click", startGame);
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) cancelSpeech();
+    });
+
+    showStartScreen();
+  </script>
+</body>
+</html>
